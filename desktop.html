@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online E-Book & Journal Pro (Firebase)</title>
+    <!-- FontAwesome Icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Charm:wght@400;700&family=Sarabun:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <!-- Page Flip Library -->
+    <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #121824;
+            --card-bg: #1e293b;
+            --accent-color: #d97706;
+            --text-color: #e2e8f0;
+            --book-paper: #fefae0;
+            --book-text: #2b2d42;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Sarabun', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Header */
+        header {
+            background-color: #0f172a;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #334155;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--accent-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .search-box {
+            position: relative;
+            width: 220px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 8px 35px 8px 15px;
+            border-radius: 20px;
+            border: 1px solid #334155;
+            background-color: #1e293b;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .search-box i {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+
+        .btn-action {
+            background-color: var(--accent-color);
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+
+        .btn-action:hover {
+            background-color: #b45309;
+        }
+
+        .btn-import {
+            background-color: #0284c7;
+        }
+
+        .btn-import:hover {
+            background-color: #0369a1;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+            width: 100%;
+            flex: 1;
+        }
+
+        .section-title {
+            font-size: 22px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 4px solid var(--accent-color);
+            padding-left: 10px;
+        }
+
+        /* Bookshelf Grid */
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .book-card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid #334155;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .book-cover {
+            height: 230px;
+            background: linear-gradient(135deg, #2b1810, #451a03);
+            border-bottom: 2px solid var(--accent-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 15px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .book-cover i {
+            font-size: 45px;
+            margin-bottom: 12px;
+            color: var(--accent-color);
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        .book-cover-title {
+            font-weight: 600;
+            font-size: 15px;
+            color: #f59e0b;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        .lock-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.6);
+            color: #f59e0b;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            border: 1px solid #f59e0b;
+        }
+
+        .book-info {
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .book-title-text {
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100px;
+        }
+
+        .card-buttons {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-icon-card {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            padding: 4px;
+            font-size: 14px;
+        }
+
+        .btn-icon-card:hover {
+            color: #fff;
+        }
+
+        .btn-icon-card.delete:hover {
+            color: #ef4444;
+        }
+
+        /* Reader Modal */
+        .reader-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(10, 15, 26, 0.95);
+            z-index: 1000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .reader-header {
+            position: absolute;
+            top: 20px;
+            left: 30px;
+            right: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #fff;
+            z-index: 1100;
+        }
+
+        .title-edit-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .title-edit-box input {
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: #f59e0b;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 6px;
+        }
+
+        .btn-close {
+            background: #ef4444;
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        /* Flipbook styling */
+        .flipbook-wrapper {
+            width: 900px;
+            height: 550px;
+            margin-top: 40px;
+        }
+
+        .flip-page {
+            background-color: var(--book-paper);
+            color: var(--book-text);
+            padding: 30px;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .page-cover-inside {
+            background: #2b1810;
+            color: #fefae0;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .page-header {
+            font-size: 12px;
+            color: #71717a;
+            border-bottom: 1px solid #d4d4d8;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            user-select: none;
+        }
+
+        .page-content-display {
+            width: 100%;
+            height: 100%;
+            font-size: 16px;
+            line-height: 2;
+            color: #1e1e24;
+            white-space: pre-wrap;
+            word-break: break-word;
+            background-image: repeating-linear-gradient(transparent, transparent 31px, #e2e8f0 32px);
+            overflow-y: auto;
+        }
+
+        .page-footer {
+            text-align: center;
+            font-size: 12px;
+            color: #a1a1aa;
+            margin-top: 10px;
+            user-select: none;
+        }
+
+        .reader-controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            z-index: 1100;
+        }
+
+        .btn-nav {
+            background-color: #334155;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-nav:hover {
+            background-color: var(--accent-color);
+        }
+
+        .btn-page-manage {
+            background-color: #059669;
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-edit-text {
+            background-color: #d97706;
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-cover-edit {
+            background-color: #8b5cf6;
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-lock-setting {
+            background-color: #e11d48;
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-page-manage.delete {
+            background-color: #dc2626;
+        }
+
+        /* Modal สำหรับแก้ไขเนื้อหา */
+        .editor-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.85);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .editor-content {
+            background-color: #1e293b;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 650px;
+            padding: 25px;
+            border: 1px solid #334155;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 10px;
+        }
+
+        .editor-select-page {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .editor-select-page select,
+        .cover-option-select {
+            background: #0f172a;
+            color: #fff;
+            border: 1px solid #334155;
+            padding: 6px 12px;
+            border-radius: 6px;
+            width: 100%;
+        }
+
+        .editor-textarea {
+            width: 100%;
+            height: 320px;
+            background-color: var(--book-paper);
+            color: var(--book-text);
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 16px;
+            line-height: 1.8;
+            resize: none;
+            outline: none;
+            font-family: 'Sarabun', sans-serif;
+        }
+
+        .editor-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn-save-text {
+            background-color: #10b981;
+            color: #fff;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-cancel-text {
+            background-color: #64748b;
+            color: #fff;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            color: #cbd5e1;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="password"] {
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+
+        /* Pattern Lock Container Styling */
+        .pattern-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 15px 0;
+        }
+
+        canvas.pattern-canvas {
+            background-color: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 12px;
+            cursor: pointer;
+            touch-action: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">
+            <i class="fa-solid fa-book-journal-whills"></i> คลังตำราและบันทึกออนไลน์
+        </div>
+        <div class="header-actions">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="ค้นหาตำรา..." onkeyup="searchBooks()">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+
+            <button class="btn-action btn-import" onclick="document.getElementById('importFileInput').click()">
+                <i class="fa-solid fa-file-import"></i> นำเข้าตำรา
+            </button>
+            <input type="file" id="importFileInput" style="display:none;" accept=".json"
+                onchange="importBookFile(event)">
+
+            <button class="btn-action" onclick="createNewBook()">
+                <i class="fa-solid fa-plus"></i> เพิ่มตำราใหม่
+            </button>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="section-title">
+            <i class="fa-solid fa-book-shelf"></i> คลังตำราของฉัน (ซิงค์ Firebase)
+        </div>
+        <div class="books-grid" id="booksGrid">
+            <div style="color: #94a3b8;">กำลังโหลดข้อมูลจาก Firebase...</div>
+        </div>
+    </div>
+
+    <!-- FlipBook Reader Modal -->
+    <div class="reader-modal" id="readerModal">
+        <div class="reader-header">
+            <div class="title-edit-box">
+                <label>ชื่อตำรา:</label>
+                <input type="text" id="editBookTitle" onchange="updateBookTitle(this.value)">
+            </div>
+            <button class="btn-close" onclick="closeReader()"><i class="fa-solid fa-xmark"></i> ปิดหน้านี้</button>
+        </div>
+
+        <div class="flipbook-wrapper">
+            <div id="flipbook">
+                <!-- หน้าหนังสือ dynamic -->
+            </div>
+        </div>
+
+        <!-- เมนูด้านล่าง -->
+        <div class="reader-controls">
+            <button class="btn-nav" onclick="pageFlip.flipPrev()"><i class="fa-solid fa-chevron-left"></i>
+                ย้อนกลับ</button>
+
+            <button class="btn-cover-edit" onclick="openCoverModal()"><i class="fa-solid fa-image"></i>
+                เปลี่ยนรูปหน้าปก</button>
+            <button class="btn-lock-setting" onclick="openLockSettingModal()"><i class="fa-solid fa-lock"></i>
+                ตั้งค่ารหัสผ่าน</button>
+            <button class="btn-edit-text" onclick="openTextEditor()"><i class="fa-solid fa-pen-to-square"></i>
+                แก้ไขเนื้อหา</button>
+            <button class="btn-page-manage" onclick="addNewPage()"><i class="fa-solid fa-plus"></i>
+                เพิ่มหน้าใหม่</button>
+            <button class="btn-page-manage delete" onclick="deleteLastPage()"><i class="fa-solid fa-trash"></i>
+                ลบหน้าล่าสุด</button>
+
+            <button class="btn-nav" onclick="pageFlip.flipNext()">ถัดไป <i
+                    class="fa-solid fa-chevron-right"></i></button>
+        </div>
+    </div>
+
+    <!-- Modal สำหรับพิมพ์ข้อความแก้ไข -->
+    <div class="editor-modal" id="editorModal">
+        <div class="editor-content">
+            <div class="editor-header">
+                <div class="editor-select-page">
+                    <label style="color:#fff;">แก้ไขข้อความในหน้า:</label>
+                    <select id="editorPageSelect" onchange="changeEditorPage(this.value)"></select>
+                </div>
+                <span style="color:#94a3b8; font-size:14px;" id="editorBookTitleDisplay"></span>
+            </div>
+
+            <textarea id="editorTextarea" class="editor-textarea"
+                placeholder="พิมพ์เนื้อหาตำราของคุณที่นี่..."></textarea>
+
+            <div class="editor-actions">
+                <button class="btn-cancel-text" onclick="closeTextEditor()">ยกเลิก</button>
+                <button class="btn-save-text" onclick="saveEditorText()"><i class="fa-solid fa-floppy-disk"></i>
+                    บันทึกข้อมูล</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal สำหรับตั้งค่ารูปหน้าปก -->
+    <div class="editor-modal" id="coverModal">
+        <div class="editor-content">
+            <div class="editor-header">
+                <h3 style="color:#fff;"><i class="fa-solid fa-image"></i> เปลี่ยนสไตล์/รูปภาพหน้าปก</h3>
+            </div>
+
+            <div class="form-group">
+                <label>เลือกสไตล์รูปเล่มสำเร็จรูป:</label>
+                <select id="coverPresetSelect" class="cover-option-select">
+                    <option value="linear-gradient(135deg, #2b1810, #451a03)">🟤 คลาสสิกหนังโบราณ (Vintage Brown)
+                    </option>
+                    <option value="linear-gradient(135deg, #0f172a, #1e3a8a)">🔵 คริสตัลบลู (Crystal Blue)</option>
+                    <option value="linear-gradient(135deg, #064e3b, #022c22)">🟢 มรกตธรรมชาติ (Emerald Green)</option>
+                    <option value="linear-gradient(135deg, #311042, #180029)">🟣 ม่วงลึกลับ (Dark Obsidian)</option>
+                    <option value="linear-gradient(135deg, #78350f, #f59e0b)">🟡 ทองคำหรูหรา (Luxury Gold)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>หรือระบุ URL รูปภาพหน้าปกจากอินเทอร์เน็ต:</label>
+                <input type="text" id="coverUrlInput" placeholder="https://example.com/image.jpg">
+            </div>
+
+            <div class="form-group">
+                <label>หรืออัปโหลดรูปภาพจากอุปกรณ์:</label>
+                <input type="file" id="coverFileInput" accept="image/*" style="color:#fff;"
+                    onchange="handleCoverFileUpload(event)">
+            </div>
+
+            <div class="editor-actions">
+                <button class="btn-cancel-text" onclick="closeCoverModal()">ยกเลิก</button>
+                <button class="btn-save-text" onclick="saveBookCover()"><i class="fa-solid fa-floppy-disk"></i>
+                    บันทึกหน้าปก</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal สำหรับตั้งค่าการล็อคหนังสือ -->
+    <div class="editor-modal" id="lockSettingModal">
+        <div class="editor-content">
+            <div class="editor-header">
+                <h3 style="color:#fff;"><i class="fa-solid fa-key"></i> ตั้งค่าการล็อครหัสผ่าน</h3>
+            </div>
+
+            <div class="form-group">
+                <label>เลือกรูปแบบการล็อค:</label>
+                <select id="lockTypeSelect" class="cover-option-select" onchange="onLockTypeChange(this.value)">
+                    <option value="none">🔓 ไม่ออกรหัสผ่าน (ปลดล็อค)</option>
+                    <option value="4digits">🔢 รหัสผ่านตัวเลข 4 หลัก</option>
+                    <option value="6digits">🔢 รหัสผ่านตัวเลข 6 หลัก</option>
+                    <option value="pattern">🌀 รูปแบบลากเส้น (Pattern Lock)</option>
+                </select>
+            </div>
+
+            <div id="pinInputGroup" class="form-group" style="display:none;">
+                <label id="pinInputLabel">ป้อนรหัสผ่านตัวเลข:</label>
+                <input type="password" id="pinInput" placeholder="กรอกตัวเลข...">
+            </div>
+
+            <div id="patternInputGroup" class="form-group" style="display:none;">
+                <label>ลากเส้นเพื่อกำหนดรหัสผ่าน (อย่างน้อย 3 จุด):</label>
+                <div class="pattern-container">
+                    <canvas id="settingPatternCanvas" class="pattern-canvas" width="240" height="240"></canvas>
+                </div>
+                <button type="button" class="btn-cancel-text" onclick="resetSettingPattern()"
+                    style="align-self: center;">ล้างรูปแบบ</button>
+            </div>
+
+            <div class="editor-actions">
+                <button class="btn-cancel-text" onclick="closeLockSettingModal()">ยกเลิก</button>
+                <button class="btn-save-text" onclick="saveLockSetting()"><i class="fa-solid fa-floppy-disk"></i>
+                    บันทึกรหัสผ่าน</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal สำหรับยืนยันการปลดล็อคเข้าอ่านหนังสือ -->
+    <div class="editor-modal" id="unlockModal">
+        <div class="editor-content" style="max-width:400px; text-align:center;">
+            <div class="editor-header" style="justify-content: center;">
+                <h3 style="color:#f59e0b;"><i class="fa-solid fa-lock"></i> หนังสือเล่มนี้ถูกล็อคไว้</h3>
+            </div>
+
+            <p style="color:#cbd5e1; margin-top:10px;" id="unlockPromptText">กรุณากรอกรหัสผ่านเพื่อเข้าอ่าน</p>
+
+            <div id="unlockPinGroup" class="form-group" style="margin-top:15px; display:none;">
+                <input type="password" id="unlockPinInput" placeholder="กรอกรหัสผ่าน..."
+                    style="text-align:center; font-size:20px; letter-spacing:4px;">
+            </div>
+
+            <div id="unlockPatternGroup" class="form-group" style="margin-top:15px; display:none;">
+                <div class="pattern-container">
+                    <canvas id="unlockPatternCanvas" class="pattern-canvas" width="240" height="240"></canvas>
+                </div>
+            </div>
+
+            <div class="editor-actions" style="justify-content: center; margin-top:15px;">
+                <button class="btn-cancel-text" onclick="closeUnlockModal()">ยกเลิก</button>
+                <button class="btn-save-text" onclick="verifyAndUnlock()"><i class="fa-solid fa-key"></i>
+                    ปลดล็อค</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import {initializeApp} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import {getDatabase, ref, set, onValue, remove, update} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBriOzZumxBXSpwL6Kavvyd089UiPzTQfw",
+            authDomain: "hukhujai-app.firebaseapp.com",
+            databaseURL: "https://hukhujai-app-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "hukhujai-app",
+            storageBucket: "hukhujai-app.firebasestorage.app",
+            messagingSenderId: "536937955261",
+            appId: "1:536937955261:web:4a35c99a854a1e58c89cd4",
+            measurementId: "G-EXTZ6V7CBH"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const booksRef = ref(db, 'e_books');
+
+        let booksData = {};
+        let currentBookId = null;
+        let pageFlip = null;
+        let activeEditorPageIndex = 0;
+        let uploadedCoverBase64 = null;
+
+        // Pattern Lock Variables
+        let settingPattern = [];
+        let unlockPattern = [];
+
+        onValue(booksRef, (snapshot) => {
+            booksData = snapshot.val() || {};
+            renderLibrary();
+        });
+
+        function renderLibrary() {
+            const grid = document.getElementById('booksGrid');
+            grid.innerHTML = '';
+
+            const keys = Object.keys(booksData);
+            if (keys.length === 0) {
+                grid.innerHTML = '<div style="color:#94a3b8; grid-column: 1/-1;">ยังไม่มีตำรา กดปุ่ม "+ เพิ่มตำราใหม่" เพื่อเริ่มสร้างได้เลยครับ</div>';
+                return;
+            }
+
+            keys.reverse().forEach(id => {
+                const book = booksData[id];
+                const card = document.createElement('div');
+                card.className = 'book-card';
+                card.onclick = () => openBook(id);
+
+                let coverStyle = "background: linear-gradient(135deg, #2b1810, #451a03);";
+                if (book.coverImage) {
+                    if (book.coverImage.startsWith('http') || book.coverImage.startsWith('data:')) {
+                        coverStyle = `background-image: url('${book.coverImage}');`;
+                    } else {
+                        coverStyle = `background: ${book.coverImage};`;
+                    }
+                }
+
+                const isLocked = book.lockType && book.lockType !== 'none';
+                const lockBadgeHTML = isLocked ? `<div class="lock-badge"><i class="fa-solid fa-lock"></i> ล็อค</div>` : '';
+
+                card.innerHTML = `
+                    <div class="book-cover" style="${coverStyle}">
+                        ${lockBadgeHTML}
+                        <i class="fa-solid fa-book-open"></i>
+                        <span class="book-cover-title">${book.title}</span>
+                    </div>
+                    <div class="book-info">
+                        <div class="book-title-text" title="${book.title}">${book.title}</div>
+                        <div class="card-buttons">
+                            <button class="btn-icon-card" title="ส่งออกตำรา" onclick="event.stopPropagation(); exportBook('${id}')">
+                                <i class="fa-solid fa-file-export"></i>
+                            </button>
+                            <button class="btn-icon-card delete" title="ลบตำรา" onclick="event.stopPropagation(); deleteBook('${id}')">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        window.createNewBook = function () {
+            const title = prompt("กรุณาระบุชื่อตำราใหม่:", "ตำราของฉัน");
+            if (!title) return;
+
+            const newId = 'book_' + Date.now();
+            const newBook = {
+                title: title,
+                coverImage: "linear-gradient(135deg, #2b1810, #451a03)",
+                createdAt: Date.now(),
+                lockType: "none",
+                lockPassword: "",
+                pages: [
+                    "ยินดีต้อนรับสู่ตำราเล่มใหม่! กดปุ่ม '✏️ แก้ไขเนื้อหา' ด้านล่างเพื่อเริ่มพิมพ์ข้อความได้เลย..."
+                ]
+            };
+
+            set(ref(db, `e_books/${newId}`), newBook);
+        };
+
+        window.deleteBook = function (id) {
+            if (confirm("คุณแน่ใจหรือไม่ว่าต้องการลบตำราเล่มนี้?")) {
+                remove(ref(db, `e_books/${id}`));
+            }
+        };
+
+        window.exportBook = function (id) {
+            const book = booksData[id];
+            if (!book) return;
+
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(book, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `${book.title}_ตำรา.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+        };
+
+        window.importBookFile = function (event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const importedBook = JSON.parse(e.target.result);
+                    if (importedBook.title && Array.isArray(importedBook.pages)) {
+                        const newId = 'book_' + Date.now();
+                        set(ref(db, `e_books/${newId}`), {
+                            title: importedBook.title,
+                            coverImage: importedBook.coverImage || "linear-gradient(135deg, #2b1810, #451a03)",
+                            createdAt: Date.now(),
+                            lockType: importedBook.lockType || "none",
+                            lockPassword: importedBook.lockPassword || "",
+                            pages: importedBook.pages
+                        });
+                        alert('นำเข้าตำราสำเร็จเรียบร้อย!');
+                    } else {
+                        alert('รูปแบบไฟล์ JSON ตำราไม่ถูกต้อง');
+                    }
+                } catch (err) {
+                    alert('เกิดข้อผิดพลาดในการอ่านไฟล์: ' + err.message);
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        };
+
+        window.openBook = function (id) {
+            currentBookId = id;
+            const book = booksData[id];
+
+            if (book.lockType && book.lockType !== 'none') {
+                showUnlockModal(book);
+            } else {
+                startReadingBook(book);
+            }
+        };
+
+        function startReadingBook(book) {
+            document.getElementById('editBookTitle').value = book.title;
+            renderFlipPages(book);
+            showReaderModal();
+        }
+
+        window.updateBookTitle = function (newTitle) {
+            if (!currentBookId || !newTitle.trim()) return;
+            update(ref(db, `e_books/${currentBookId}`), {title: newTitle.trim()});
+        };
+
+        function showReaderModal() {
+            document.getElementById('readerModal').style.display = 'flex';
+            if (pageFlip) {
+                pageFlip.destroy();
+            }
+            setTimeout(() => {
+                pageFlip = new St.PageFlip(document.getElementById('flipbook'), {
+                    width: 450,
+                    height: 550,
+                    size: "fixed",
+                    minWidth: 315,
+                    maxWidth: 1000,
+                    minHeight: 420,
+                    maxHeight: 1350,
+                    maxShadowOpacity: 0.5,
+                    showCover: true,
+                    mobileScrollSupport: false
+                });
+                pageFlip.loadFromHTML(document.querySelectorAll('.flip-page'));
+            }, 100);
+        }
+
+        window.closeReader = function () {
+            document.getElementById('readerModal').style.display = 'none';
+            if (pageFlip) {
+                pageFlip.destroy();
+                pageFlip = null;
+            }
+        };
+
+        function renderFlipPages(book) {
+            const container = document.getElementById('flipbook');
+            container.innerHTML = '';
+
+            let coverStyle = "background: #2b1810;";
+            if (book.coverImage) {
+                if (book.coverImage.startsWith('http') || book.coverImage.startsWith('data:')) {
+                    coverStyle = `background-image: url('${book.coverImage}');`;
+                } else {
+                    coverStyle = `background: ${book.coverImage};`;
+                }
+            }
+
+            const coverPage = document.createElement('div');
+            coverPage.className = 'flip-page page-cover-inside';
+            coverPage.setAttribute('style', coverStyle);
+            coverPage.innerHTML = `
+                <i class="fa-solid fa-book-bookmark" style="font-size:50px; color:#f59e0b; margin-bottom:15px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));"></i>
+                <h1 style="font-family:'Charm', cursive; color:#f59e0b; text-shadow: 0 2px 4px rgba(0,0,0,0.9);">${book.title}</h1>
+                <p style="font-size:13px; color:#f8fafc; margin-top:10px; text-shadow: 0 1px 3px rgba(0,0,0,0.9);">คลิกปุ่ม '✏️ แก้ไขเนื้อหา' ด้านล่างเพื่อพิมพ์บันทึก</p>
+            `;
+            container.appendChild(coverPage);
+
+            const pagesArray = Array.isArray(book.pages) ? book.pages : [""];
+            pagesArray.forEach((content, index) => {
+                const pageDiv = document.createElement('div');
+                pageDiv.className = 'flip-page';
+                pageDiv.innerHTML = `
+                    <div class="page-header">
+                        <span>${book.title}</span>
+                        <span>หน้า ${index + 1}</span>
+                    </div>
+                    <div class="page-content-display">${content || '<span style="color:#a1a1aa; font-style:italic;">(หน้าว่าง - กดแก้ไขเนื้อหาเพื่อพิมพ์)</span>'}</div>
+                    <div class="page-footer">- ${index + 1} -</div>
+                `;
+                container.appendChild(pageDiv);
+            });
+        }
+
+        /* --- ระบบจัดการหน้าปก --- */
+        window.openCoverModal = function () {
+            if (!currentBookId) return;
+            uploadedCoverBase64 = null;
+            document.getElementById('coverUrlInput').value = '';
+            document.getElementById('coverFileInput').value = '';
+            document.getElementById('coverModal').style.display = 'flex';
+        };
+
+        window.closeCoverModal = function () {
+            document.getElementById('coverModal').style.display = 'none';
+        };
+
+        window.handleCoverFileUpload = function (event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                uploadedCoverBase64 = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.saveBookCover = function () {
+            if (!currentBookId) return;
+
+            let selectedCover = null;
+            const urlInput = document.getElementById('coverUrlInput').value.trim();
+            const presetSelect = document.getElementById('coverPresetSelect').value;
+
+            if (uploadedCoverBase64) {
+                selectedCover = uploadedCoverBase64;
+            } else if (urlInput !== '') {
+                selectedCover = urlInput;
+            } else {
+                selectedCover = presetSelect;
+            }
+
+            update(ref(db, `e_books/${currentBookId}`), {coverImage: selectedCover}).then(() => {
+                alert('อัปเดตหน้าปกเรียบร้อยแล้ว!');
+                closeCoverModal();
+                renderFlipPages(booksData[currentBookId]);
+                showReaderModal();
+            });
+        };
+
+        /* --- ระบบจัดการการล็อครหัสผ่าน (Locking System) --- */
+        window.openLockSettingModal = function () {
+            if (!currentBookId) return;
+            const book = booksData[currentBookId];
+            const lockType = book.lockType || 'none';
+
+            document.getElementById('lockTypeSelect').value = lockType;
+            document.getElementById('pinInput').value = '';
+            settingPattern = [];
+
+            onLockTypeChange(lockType);
+            document.getElementById('lockSettingModal').style.display = 'flex';
+        };
+
+        window.closeLockSettingModal = function () {
+            document.getElementById('lockSettingModal').style.display = 'none';
+        };
+
+        window.onLockTypeChange = function (type) {
+            document.getElementById('pinInputGroup').style.display = (type === '4digits' || type === '6digits') ? 'flex' : 'none';
+            document.getElementById('patternInputGroup').style.display = (type === 'pattern') ? 'flex' : 'none';
+
+            if (type === '4digits') {
+                document.getElementById('pinInputLabel').textContent = "ป้อนรหัสผ่านตัวเลข 4 หลัก:";
+                document.getElementById('pinInput').maxLength = 4;
+            } else if (type === '6digits') {
+                document.getElementById('pinInputLabel').textContent = "ป้อนรหัสผ่านตัวเลข 6 หลัก:";
+                document.getElementById('pinInput').maxLength = 6;
+            } else if (type === 'pattern') {
+                initPatternCanvas('settingPatternCanvas', settingPattern);
+            }
+        };
+
+        window.resetSettingPattern = function () {
+            settingPattern = [];
+            drawPattern('settingPatternCanvas', settingPattern);
+        };
+
+        window.saveLockSetting = function () {
+            if (!currentBookId) return;
+            const type = document.getElementById('lockTypeSelect').value;
+            let password = '';
+
+            if (type === '4digits' || type === '6digits') {
+                password = document.getElementById('pinInput').value.trim();
+                const expectedLen = (type === '4digits') ? 4 : 6;
+                if (!/^\d+$/.test(password) || password.length !== expectedLen) {
+                    alert(`กรุณากรอกตัวเลขให้ครบ ${expectedLen} หลักค่ะ`);
+                    return;
+                }
+            } else if (type === 'pattern') {
+                if (settingPattern.length < 3) {
+                    alert('กรุณาลากเส้นเชื่อมจุดอย่างน้อย 3 จุดค่ะ');
+                    return;
+                }
+                password = settingPattern.join('-');
+            }
+
+            update(ref(db, `e_books/${currentBookId}`), {
+                lockType: type,
+                lockPassword: password
+            }).then(() => {
+                alert('บันทึกการตั้งค่ารหัสผ่านเรียบร้อยแล้ว!');
+                closeLockSettingModal();
+            });
+        };
+
+        /* --- ระบบปลดล็อคเข้าอ่าน (Unlock Verification System) --- */
+        function showUnlockModal(book) {
+            document.getElementById('unlockPinInput').value = '';
+            unlockPattern = [];
+
+            const isPin = book.lockType === '4digits' || book.lockType === '6digits';
+            document.getElementById('unlockPinGroup').style.display = isPin ? 'block' : 'none';
+            document.getElementById('unlockPatternGroup').style.display = (book.lockType === 'pattern') ? 'block' : 'none';
+
+            if (isPin) {
+                const len = book.lockType === '4digits' ? 4 : 6;
+                document.getElementById('unlockPromptText').textContent = `กรุณากรอกรหัสผ่านตัวเลข ${len} หลัก`;
+                document.getElementById('unlockPinInput').maxLength = len;
+            } else if (book.lockType === 'pattern') {
+                document.getElementById('unlockPromptText').textContent = 'กรุณาลากเส้นรหัสผ่านเพื่อเปิดหนังสือ';
+                initPatternCanvas('unlockPatternCanvas', unlockPattern);
+            }
+
+            document.getElementById('unlockModal').style.display = 'flex';
+        }
+
+        window.closeUnlockModal = function () {
+            document.getElementById('unlockModal').style.display = 'none';
+            currentBookId = null;
+        };
+
+        window.verifyAndUnlock = function () {
+            if (!currentBookId) return;
+            const book = booksData[currentBookId];
+            let enteredPassword = '';
+
+            if (book.lockType === '4digits' || book.lockType === '6digits') {
+                enteredPassword = document.getElementById('unlockPinInput').value.trim();
+            } else if (book.lockType === 'pattern') {
+                enteredPassword = unlockPattern.join('-');
+            }
+
+            if (enteredPassword === book.lockPassword) {
+                document.getElementById('unlockModal').style.display = 'none';
+                startReadingBook(book);
+            } else {
+                alert('รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้งค่ะ');
+                if (book.lockType === 'pattern') {
+                    unlockPattern = [];
+                    drawPattern('unlockPatternCanvas', unlockPattern);
+                } else {
+                    document.getElementById('unlockPinInput').value = '';
+                }
+            }
+        };
+
+        /* --- Pattern Lock Canvas Helper Functions --- */
+        function initPatternCanvas(canvasId, patternArray) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let isDrawing = false;
+
+            const getPoint = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return {
+                    x: clientX - rect.left,
+                    y: clientY - rect.top
+                };
+            };
+
+            const getDotIndex = (pt) => {
+                const size = canvas.width;
+                const gap = size / 4;
+                for (let row = 0; row < 3; row++) {
+                    for (let col = 0; col < 3; col++) {
+                        const cx = gap * (col + 1);
+                        const cy = gap * (row + 1);
+                        const dist = Math.hypot(pt.x - cx, pt.y - cy);
+                        if (dist < 25) {
+                            return row * 3 + col + 1;
+                        }
+                    }
+                }
+                return null;
+            };
+
+            const startDraw = (e) => {
+                isDrawing = true;
+                const pt = getPoint(e);
+                const idx = getDotIndex(pt);
+                if (idx && !patternArray.includes(idx)) {
+                    patternArray.push(idx);
+                }
+                drawPattern(canvasId, patternArray);
+            };
+
+            const moveDraw = (e) => {
+                if (!isDrawing) return;
+                const pt = getPoint(e);
+                const idx = getDotIndex(pt);
+                if (idx && !patternArray.includes(idx)) {
+                    patternArray.push(idx);
+                }
+                drawPattern(canvasId, patternArray, pt);
+            };
+
+            const stopDraw = () => {
+                isDrawing = false;
+                drawPattern(canvasId, patternArray);
+            };
+
+            canvas.onmousedown = startDraw;
+            canvas.onmousemove = moveDraw;
+            canvas.onmouseup = stopDraw;
+
+            canvas.ontouchstart = (e) => {startDraw(e); e.preventDefault();};
+            canvas.ontouchmove = (e) => {moveDraw(e); e.preventDefault();};
+            canvas.ontouchend = stopDraw;
+
+            drawPattern(canvasId, patternArray);
+        }
+
+        function drawPattern(canvasId, patternArray, currentPt = null) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const size = canvas.width;
+            const gap = size / 4;
+
+            ctx.clearRect(0, 0, size, size);
+
+            // วาดจุด 3x3
+            for (let row = 0; row < 3; row++) {
+                for (let col = 0; col < 3; col++) {
+                    const cx = gap * (col + 1);
+                    const cy = gap * (row + 1);
+                    const idx = row * 3 + col + 1;
+                    const isSelected = patternArray.includes(idx);
+
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, isSelected ? 12 : 8, 0, Math.PI * 2);
+                    ctx.fillStyle = isSelected ? '#f59e0b' : '#475569';
+                    ctx.fill();
+                    ctx.strokeStyle = '#94a3b8';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                }
+            }
+
+            // วาด เส้นเชื่อมจุด
+            if (patternArray.length > 0) {
+                ctx.beginPath();
+                patternArray.forEach((idx, i) => {
+                    const row = Math.floor((idx - 1) / 3);
+                    const col = (idx - 1) % 3;
+                    const cx = gap * (col + 1);
+                    const cy = gap * (row + 1);
+
+                    if (i === 0) ctx.moveTo(cx, cy);
+                    else ctx.lineTo(cx, cy);
+                });
+
+                if (currentPt) {
+                    ctx.lineTo(currentPt.x, currentPt.y);
+                }
+
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 4;
+                ctx.stroke();
+            }
+        }
+
+        /* --- ระบบแก้ไขพิมพ์ข้อความ --- */
+        window.openTextEditor = function () {
+            if (!currentBookId) return;
+            const book = booksData[currentBookId];
+            const pagesArray = Array.isArray(book.pages) ? book.pages : [""];
+
+            const select = document.getElementById('editorPageSelect');
+            select.innerHTML = '';
+
+            pagesArray.forEach((_, idx) => {
+                const opt = document.createElement('option');
+                opt.value = idx;
+                opt.textContent = `หน้า ${idx + 1}`;
+                select.appendChild(opt);
+            });
+
+            activeEditorPageIndex = 0;
+            select.value = 0;
+            document.getElementById('editorTextarea').value = pagesArray[0] || '';
+            document.getElementById('editorBookTitleDisplay').textContent = book.title;
+
+            document.getElementById('editorModal').style.display = 'flex';
+        };
+
+        window.changeEditorPage = function (index) {
+            activeEditorPageIndex = parseInt(index);
+            const book = booksData[currentBookId];
+            const pagesArray = Array.isArray(book.pages) ? book.pages : [""];
+            document.getElementById('editorTextarea').value = pagesArray[activeEditorPageIndex] || '';
+        };
+
+        window.saveEditorText = function () {
+            if (!currentBookId) return;
+            const textContent = document.getElementById('editorTextarea').value;
+            const book = booksData[currentBookId];
+            let pages = Array.isArray(book.pages) ? book.pages : [];
+
+            pages[activeEditorPageIndex] = textContent;
+
+            update(ref(db, `e_books/${currentBookId}`), {pages: pages}).then(() => {
+                alert('บันทึกเนื้อหาเรียบร้อยแล้วครับ!');
+                renderFlipPages(booksData[currentBookId]);
+                showReaderModal();
+                closeTextEditor();
+            });
+        };
+
+        window.closeTextEditor = function () {
+            document.getElementById('editorModal').style.display = 'none';
+        };
+
+        window.addNewPage = function () {
+            if (!currentBookId) return;
+            const book = booksData[currentBookId];
+            const currentPages = Array.isArray(book.pages) ? book.pages : [];
+            currentPages.push("");
+
+            update(ref(db, `e_books/${currentBookId}`), {pages: currentPages}).then(() => {
+                renderFlipPages(booksData[currentBookId]);
+                showReaderModal();
+            });
+        };
+
+        window.deleteLastPage = function () {
+            if (!currentBookId) return;
+            const book = booksData[currentBookId];
+            const currentPages = Array.isArray(book.pages) ? book.pages : [];
+
+            if (currentPages.length <= 1) {
+                alert("ตำราต้องมีอย่างน้อย 1 หน้าครับ");
+                return;
+            }
+
+            if (confirm("คุณแน่ใจหรือไม่ว่าต้องการลบหน้าสุดท้าย?")) {
+                currentPages.pop();
+                update(ref(db, `e_books/${currentBookId}`), {pages: currentPages}).then(() => {
+                    renderFlipPages(booksData[currentBookId]);
+                    showReaderModal();
+                });
+            }
+        };
+
+        window.searchBooks = function () {
+            const input = document.getElementById('searchInput').value.toLowerCase();
+            const cards = document.querySelectorAll('.book-card');
+
+            cards.forEach(card => {
+                const title = card.querySelector('.book-title-text').textContent.toLowerCase();
+                if (title.includes(input)) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        };
+    </script>
+</body>
+
+</html>

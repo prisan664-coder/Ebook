@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>เลือกรูปแบบการใช้งาน - Online E-Book & Journal</title>
+    <!-- FontAwesome Icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: #151d2a;
+            --accent-mobile: #d97706;
+            --accent-desktop: #2563eb;
+            --text-color: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border-color: #232d3f;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Sarabun', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background-color: rgba(21, 29, 42, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 40px 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .header-icon {
+            font-size: 50px;
+            color: #f59e0b;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #ffffff;
+        }
+
+        p {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        /* Group ปุ่มตัวเลือก */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .option-card {
+            background: #1e293b;
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            padding: 25px 15px;
+            text-decoration: none;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+
+        .option-card i {
+            font-size: 36px;
+        }
+
+        .option-card.mobile i {
+            color: var(--accent-mobile);
+        }
+
+        .option-card.desktop i {
+            color: var(--accent-desktop);
+        }
+
+        .option-card span {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .option-card .desc {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        /* Hover & Active Effects */
+        .option-card.mobile:hover,
+        .option-card.mobile:active {
+            border-color: var(--accent-mobile);
+            background: rgba(217, 119, 6, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .option-card.desktop:hover,
+        .option-card.desktop:active {
+            border-color: var(--accent-desktop);
+            background: rgba(37, 99, 235, 0.1);
+            transform: translateY(-3px);
+        }
+
+        /* Responsive สำหรับมือถือจอเล็ก */
+        @media (max-width: 480px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+                /* ให้ปุ่มเรียงต่อกันแนวตั้งบนจอแคบ */
+            }
+
+            .option-card {
+                padding: 20px 15px;
+                flex-direction: row;
+                justify-content: flex-start;
+                text-align: left;
+                gap: 15px;
+            }
+
+            .option-card i {
+                font-size: 28px;
+            }
+
+            .option-card-text {
+                display: flex;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="header-icon">
+            <i class="fa-solid fa-book-journal-whills"></i>
+        </div>
+        <h1>Hmoob E-book online</h1>
+        <p>Xaiv yam ua phim rau koj siv siv hauv xov tooj los sis hauv compter</p>
+
+        <div class="options-grid">
+            <!-- ปุ่มตัวเลือกที่ 1: มือถือ -->
+            <a href="mobile.html" class="option-card mobile">
+                <i class="fa-solid fa-mobile-screen-button"></i>
+                <div class="option-card-text">
+                    <span>Siv hauv xov tooj </span>
+                    <span class="desc">Phim rau tus saib saum xov tooj mes mes saib yooj yim</span>
+                </div>
+            </a>
+
+            <!-- ปุ่มตัวเลือกที่ 2: คอมพิวเตอร์ -->
+            <a href="desktop.html" class="option-card desktop">
+                <i class="fa-solid fa-desktop"></i>
+                <div class="option-card-text">
+                    <span>Siv hauvv Computer</span>
+                    <span class="desc">Phim rau saib saum computer </span>
+                </div>
+            </a>
+        </div>
+    </div>
+
+</body>
+
+</html>
